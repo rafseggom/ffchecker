@@ -4,6 +4,24 @@ const production = process.argv.includes('--production');
 const watch = process.argv.includes('--watch');
 
 async function main() {
+  // Unit-test bundle: runs under plain Node. `vscode` is aliased to a tiny
+  // stub (the parser only needs Position/Range at runtime) and `typescript`
+  // stays external so the real compiler is require()d at test time.
+  if (process.argv.includes('--tests')) {
+    await esbuild.build({
+      entryPoints: ['test/flagFileParser.test.ts'],
+      bundle: true,
+      format: 'cjs',
+      platform: 'node',
+      outfile: 'dist-test/flagFileParser.test.js',
+      sourcemap: false,
+      alias: { vscode: require('path').resolve(__dirname, 'test/vscode-stub.ts') },
+      external: ['typescript', 'node:test', 'node:assert/strict'],
+      logLevel: 'info',
+    });
+    return;
+  }
+
   const ctx = await esbuild.context({
     entryPoints: ['src/extension.ts'],
     bundle: true,

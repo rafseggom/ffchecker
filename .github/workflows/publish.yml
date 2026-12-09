@@ -28,6 +28,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Unit tests
+        run: npm test
+
       # vsce package runs the vscode:prepublish script (npm run package),
       # which is the production esbuild bundle.
       - name: Package

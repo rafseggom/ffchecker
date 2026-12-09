@@ -1,6 +1,8 @@
 .vscode/**
 .github/**
 src/**
+test/**
+dist-test/**
 sample-workspace/**
 esbuild.js
 tsconfig.json

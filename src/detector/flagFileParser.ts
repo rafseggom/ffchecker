@@ -5,6 +5,29 @@ import { TextIndex } from '../util/text';
 import { EnvState, FlagDef, FlagFile } from '../model';
 
 /**
+ * Strips the expression wrappers that commonly surround an object literal
+ * initializer: `as T`, `satisfies T`, `!` and parentheses. Without this, a
+ * flag file like `export const X = { ... } as SomeMap;` would parse 0
+ * flags — silently, because the const WAS found.
+ *
+ * Takes the TypeScript module as a parameter: this file only has a
+ * type-only import (the real module is loaded lazily via `loadTs`), so a
+ * module-level value reference would be undefined at runtime.
+ */
+function unwrapExpression(ts: typeof import('typescript'), node: ts.Node): ts.Node {
+  let current = node;
+  while (
+    ts.isAsExpression(current) ||
+    ts.isSatisfiesExpression(current) ||
+    ts.isNonNullExpression(current) ||
+    ts.isParenthesizedExpression(current)
+  ) {
+    current = current.expression;
+  }
+  return current;
+}
+
+/**
  * Parses the flag file with the real TypeScript parser and returns the
  * flag × environment matrix with the exact ranges of every `true`/`false`
  * token, so toggles can be surgical text edits.
@@ -86,8 +109,11 @@ export async function parseFlagFile(
   const visit = (node: ts.Node): void => {
     if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === constantName) {
       constantFound = true;
-      if (node.initializer !== undefined && ts.isObjectLiteralExpression(node.initializer)) {
-        collectFlags(node.initializer);
+      if (node.initializer !== undefined) {
+        const initializer = unwrapExpression(ts, node.initializer);
+        if (ts.isObjectLiteralExpression(initializer)) {
+          collectFlags(initializer);
+        }
       }
     }
     node.forEachChild(visit);

@@ -26,6 +26,7 @@ export class FlagsService implements vscode.Disposable {
   private _refreshTimer: ReturnType<typeof setTimeout> | undefined;
   private _usageToken = 0;
   private _warnedNoConstant = false;
+  private _warnedEmptyParse = false;
   private _watcherSubs: vscode.Disposable[] = [];
 
   constructor(private readonly _flagFileUri: vscode.Uri) {}
@@ -119,12 +120,21 @@ export class FlagsService implements vscode.Disposable {
 
     const parsed = await parseFlagFile(this._flagFileUri, text, config.constantName, config.environments);
 
-    if (parsed.constantFound) {
+    if (parsed.flags.length > 0) {
       this._warnedNoConstant = false;
-    } else if (!this._warnedNoConstant) {
-      this._warnedNoConstant = true;
+      this._warnedEmptyParse = false;
+    } else if (!parsed.constantFound) {
+      if (!this._warnedNoConstant) {
+        this._warnedNoConstant = true;
+        void vscode.window.showWarningMessage(
+          `Flag Matrix: no const "${config.constantName}" found in ${vscode.workspace.asRelativePath(this._flagFileUri)}. Review the setting flagMatrix.constantName.`,
+        );
+      }
+    } else if (!this._warnedEmptyParse) {
+      // Defensive: the const exists but nothing parsed — never fail silently.
+      this._warnedEmptyParse = true;
       void vscode.window.showWarningMessage(
-        `Flag Matrix: no const "${config.constantName}" found in ${vscode.workspace.asRelativePath(this._flagFileUri)}. Review the setting flagMatrix.constantName.`,
+        `Flag Matrix: const "${config.constantName}" was found in ${vscode.workspace.asRelativePath(this._flagFileUri)}, but no flag entries could be parsed. Entries should look like 'flag name': { dev: true }. If your file looks right, please report it: https://github.com/rafseggom/ffchecker/issues`,
       );
     }
 

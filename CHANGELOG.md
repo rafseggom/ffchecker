@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.3 (2026-12-09)
+
+- **Fixed**: flag files whose exported const wraps the object literal in an
+  assertion — `as SomeType`, `as const`, `satisfies …`, `!` or parentheses —
+  parsed 0 flags and left the **By Flag** view silently empty. The parser
+  now unwraps those expressions before parsing.
+- Defensive warning: if the const is found but no flag entries parse, the
+  extension says so instead of showing an empty tree.
+- Parser unit-test suite (`node:test` via an esbuild test bundle with a
+  tiny `vscode` stub): fixtures for plain, `as`, `as const`, `satisfies`,
+  `!`, parenthesized, chained wrappers and a non-literal initializer.
+  Runs on every push and before publishing.
+
 ## 0.1.2 (2026-12-09)
 
 - `flagMatrix.*` settings changes now apply **immediately**: the file watcher
