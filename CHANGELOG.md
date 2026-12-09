@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0 (2026-12-09)
+
+- **Plug-and-play setup**: when no flag file matches, the Flag Matrix views
+  offer **Pick your flag file…** — pick the file in a dialog, confirm the
+  exported const (candidates are detected from the file itself, or type
+  the name), and the missing `flagMatrix.flagFileGlob` /
+  `flagMatrix.constantName` settings are written into the workspace
+  folder's `.vscode/settings.json` for you, preserving existing content.
+  Also available as `Flag Matrix: Pick Flag File…` in the command palette;
+  it can re-point the extension at any time (offering a reload when the
+  active flag file changes).
+- Welcome views: fixed stale text that told users to create a const named
+  `allowedFeatures` (the documented default is `featureFlags`).
+- Setup detector (exported const candidates, parser-based, handles
+  `as`/`satisfies`/parenthesized wrappers) with its own unit-test suite.
+- README: banner, Marketplace badges, setup walkthrough.
+
 ## 0.1.3 (2026-12-09)
 
 - **Fixed**: flag files whose exported const wraps the object literal in an

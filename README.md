@@ -1,4 +1,12 @@
-# Flag Matrix
+<p align="center">
+  <img src="media/banner.png" alt="Flag Matrix — local feature flag explorer for VS Code" width="768">
+</p>
+
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=rafseggom.flag-matrix"><img src="https://img.shields.io/visual-studio-marketplace/v/rafseggom.flag-matrix" alt="Marketplace version"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=rafseggom.flag-matrix"><img src="https://img.shields.io/visual-studio-marketplace/i/rafseggom.flag-matrix" alt="Installs"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+</p>
 
 Local feature flag explorer for VS Code. Your flags live in your code —
 Flag Matrix shows them all, lets you toggle them per environment with one
@@ -25,11 +33,16 @@ export const featureFlags = {
 
 Zero-config for the common cases (`flags.ts`, `feature-flags.ts`,
 `featureFlags.ts` exporting `featureFlags`). If your project names things
-differently, point Flag Matrix at it once — the setting lives in your
-repo's `.vscode/settings.json` and stays with your team:
+differently, don't touch settings by hand: click **Pick your flag file…**
+in the Flag Matrix view (or run `Flag Matrix: Pick Flag File…` from the
+palette), choose the file, confirm the exported const — Flag Matrix
+detects the candidates from the file itself and writes exactly what's
+missing into your repo's `.vscode/settings.json`, where it stays with your
+team:
 
 ```jsonc
 // .vscode/settings.json — your repo, your naming
+// (usually written for you by "Pick your flag file…")
 {
   "flagMatrix.flagFileGlob": "**/src/toggles.ts",
   "flagMatrix.constantName": "MY_FLAGS"
