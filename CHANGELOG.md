@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1 (2026-12-09)
+
+Fixes the first Marketplace listing, which was uploaded from a pre-release
+build before the automated pipeline was in place:
+
+- MIT license (file + `license` field in `package.json`)
+- Marketplace listing icon (`media/icon.png`, 256×256)
+- README packaging notes: Trusted Publishing (OIDC), no PAT
+
+No extension code changes.
+
 ## 0.1.0 (2026-12-09)
 
 First public release.
