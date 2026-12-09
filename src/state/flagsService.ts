@@ -26,6 +26,7 @@ export class FlagsService implements vscode.Disposable {
   private _refreshTimer: ReturnType<typeof setTimeout> | undefined;
   private _usageToken = 0;
   private _warnedNoConstant = false;
+  private _watcherSubs: vscode.Disposable[] = [];
 
   constructor(private readonly _flagFileUri: vscode.Uri) {}
 
@@ -46,10 +47,35 @@ export class FlagsService implements vscode.Disposable {
   }
 
   start(): void {
+    this.armWatcher();
+    this._subscriptions.push(
+      vscode.workspace.onDidChangeTextDocument(e => {
+        // keeps the trees in sync while the flag file is being edited,
+        // even before saving (unsaved buffers are the parse source of truth)
+        if (e.document.uri.toString() === this._flagFileUri.toString()) {
+          this.scheduleRefresh();
+        }
+      }),
+      vscode.workspace.onDidChangeConfiguration(e => {
+        // flagMatrix.* settings changes (constantName, globs, helpers…) apply
+        // immediately: re-arm the watcher and refresh — no reload needed
+        if (e.affectsConfiguration('flagMatrix')) {
+          this.armWatcher();
+          this.scheduleRefresh();
+        }
+      }),
+    );
+    this.scheduleRefresh();
+  }
+
+  private armWatcher(): void {
+    for (const d of this._watcherSubs) {
+      d.dispose();
+    }
     const config = readConfig();
     const watcher = vscode.workspace.createFileSystemWatcher(config.flagFileGlob);
     const matches = (uri: vscode.Uri): boolean => uri.toString() === this._flagFileUri.toString();
-    this._subscriptions.push(
+    this._watcherSubs = [
       watcher,
       watcher.onDidCreate(uri => {
         if (matches(uri)) {
@@ -71,15 +97,7 @@ export class FlagsService implements vscode.Disposable {
         this._diagnostics.clear();
         this._onDidChange.fire();
       }),
-      vscode.workspace.onDidChangeTextDocument(e => {
-        // keeps the trees in sync while the flag file is being edited,
-        // even before saving (unsaved buffers are the parse source of truth)
-        if (e.document.uri.toString() === this._flagFileUri.toString()) {
-          this.scheduleRefresh();
-        }
-      }),
-    );
-    this.scheduleRefresh();
+    ];
   }
 
   scheduleRefresh(): void {
@@ -216,6 +234,9 @@ export class FlagsService implements vscode.Disposable {
   dispose(): void {
     if (this._refreshTimer !== undefined) {
       clearTimeout(this._refreshTimer);
+    }
+    for (const d of this._watcherSubs) {
+      d.dispose();
     }
     for (const d of this._subscriptions) {
       d.dispose();

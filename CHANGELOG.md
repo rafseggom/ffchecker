@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 (2026-12-09)
+
+- `flagMatrix.*` settings changes now apply **immediately**: the file watcher
+  is re-armed and the trees refresh on save — no manual reload needed
+
 ## 0.1.1 (2026-12-09)
 
 Fixes the first Marketplace listing, which was uploaded from a pre-release
