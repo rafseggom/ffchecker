@@ -103,8 +103,9 @@ npm run vsix        # package → .vsix
   TypeScript compiler (~1.6 MB compressed) — see the roadmap for a lighter
   parser.
 - Publishing is automated: CI typechecks and builds on every push, and a
-  `v*` tag publishes to the Marketplace, attaching the `.vsix` to the
-  GitHub Release.
+  `v*` tag publishes to the Marketplace via **Trusted Publishing (OIDC)** —
+  no PAT secret stored anywhere — attaching the `.vsix` to the GitHub
+  Release.
 
 ## Roadmap
 

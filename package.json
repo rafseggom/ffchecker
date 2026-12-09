@@ -25,6 +25,7 @@
     "url": "https://github.com/rafseggom/ffchecker/issues"
   },
   "homepage": "https://github.com/rafseggom/ffchecker#readme",
+  "icon": "media/icon.png",
   "activationEvents": [
     "onStartupFinished"
   ],

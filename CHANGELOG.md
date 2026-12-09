@@ -21,4 +21,5 @@ First public release.
 - `typescript` ships as an external, lazy dependency: workspaces without a
   flag file never load it; the bundled extension code is ~17 KB
 - CI: typecheck + production build on every push; Marketplace publish on
-  `v*` tags with the `.vsix` attached to the GitHub Release
+  `v*` tags via Trusted Publishing (OIDC, no PAT), with the `.vsix`
+  attached to the GitHub Release
