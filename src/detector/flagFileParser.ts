@@ -14,7 +14,7 @@ import { EnvState, FlagDef, FlagFile } from '../model';
  * type-only import (the real module is loaded lazily via `loadTs`), so a
  * module-level value reference would be undefined at runtime.
  */
-function unwrapExpression(ts: typeof import('typescript'), node: ts.Node): ts.Node {
+export function unwrapExpression(ts: typeof import('typescript'), node: ts.Node): ts.Node {
   let current = node;
   while (
     ts.isAsExpression(current) ||

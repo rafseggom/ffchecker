@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { activateCore } from './core';
 import { readConfig } from './config';
+import { runFlagFileSetup } from './setup/flagSetup';
 
 const PROBE_EXCLUDE = '{**/node_modules/**,**/.git/**}';
 
@@ -18,12 +19,7 @@ async function findFlagFile(): Promise<vscode.Uri | undefined> {
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   let coreActivated = false;
-
-  const uri = await findFlagFile();
-  if (uri) {
-    activateCore(context, uri);
-    return;
-  }
+  let activatedUri: vscode.Uri | undefined;
 
   // No flag file yet: stay dormant behind a cheap glob watcher. The (heavy)
   // `typescript` module is never loaded until a flag file actually appears.
@@ -40,8 +36,19 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return;
     }
     coreActivated = true;
+    activatedUri = candidate;
     disposeDormant();
     activateCore(context, candidate);
+  };
+
+  const attemptActivation = async (): Promise<void> => {
+    if (coreActivated) {
+      return;
+    }
+    const uri = await findFlagFile();
+    if (uri) {
+      wake(uri);
+    }
   };
 
   const arm = (): void => {
@@ -54,15 +61,31 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     dormant = [watcher, watcher.onDidCreate(wake), watcher.onDidChange(wake)];
   };
 
-  // While dormant, the palette command at least tells the user what is missing.
-  // If core activates later, its own registration replaces this handler.
+  // Setup stays available in both modes (the core never re-registers it),
+  // so the flag file can be re-picked at any time. If core activates later,
+  // its own registration replaces the flagMatrix.openFlagFile handler.
+  const setupDeps = {
+    isCoreActivated: () => coreActivated,
+    activeFlagFileUri: () => activatedUri,
+    attemptActivation,
+  };
+
   context.subscriptions.push(
-    vscode.commands.registerCommand('flagMatrix.openFlagFile', () => {
-      void vscode.window.showWarningMessage(
+    vscode.commands.registerCommand('flagMatrix.setup', () => {
+      void runFlagFileSetup(setupDeps);
+    }),
+    vscode.commands.registerCommand('flagMatrix.openFlagFile', async () => {
+      const pick = await vscode.window.showWarningMessage(
         `Flag Matrix: no flag file matches ${readConfig().flagFileGlob} in this workspace.`,
+        'Pick flag file…',
       );
+      if (pick === 'Pick flag file…') {
+        await runFlagFileSetup(setupDeps);
+      }
     }),
   );
+
+  await attemptActivation();
 
   arm();
   context.subscriptions.push(

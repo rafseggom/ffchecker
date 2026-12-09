@@ -2,7 +2,7 @@
   "name": "flag-matrix",
   "displayName": "Flag Matrix",
   "description": "Local feature flag explorer: view, toggle and audit the flags that live in your code — no account, no cloud.",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "license": "MIT",
   "publisher": "rafseggom",
   "engines": {
@@ -60,11 +60,11 @@
     "viewsWelcome": [
       {
         "view": "flagMatrix.byFlag",
-        "contents": "No feature flags found.\nThis workspace has no file matching `feature-flags.ts` with an exported `allowedFeatures` const.\n[Check the flag file settings](command:workbench.action.openSettings?%22%40ext%3Aflag-matrix%22)\n[Refresh](command:flagMatrix.refresh)"
+        "contents": "No feature flags found.\nFlag Matrix looks for a file like `feature-flags.ts` exporting a `const` object of flags — nothing matched this workspace.\n[Pick your flag file…](command:flagMatrix.setup)\n[Open the settings](command:workbench.action.openSettings?%22%40ext%3Aflag-matrix%22)\n[Refresh](command:flagMatrix.refresh)"
       },
       {
         "view": "flagMatrix.byEnv",
-        "contents": "Flag file not found.\nCreate `feature-flags.ts` exporting `allowedFeatures` to see your flags organized by environment.\n[Check the settings](command:workbench.action.openSettings?%22%40ext%3Aflag-matrix%22)"
+        "contents": "Flag file not found.\nPick your flag file and the environments are detected automatically.\n[Pick your flag file…](command:flagMatrix.setup)\n[Open the settings](command:workbench.action.openSettings?%22%40ext%3Aflag-matrix%22)"
       },
       {
         "view": "flagMatrix.problems",
@@ -77,6 +77,11 @@
         "title": "Refresh Feature Flags",
         "category": "Flag Matrix",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "flagMatrix.setup",
+        "title": "Pick Flag File…",
+        "category": "Flag Matrix"
       },
       {
         "command": "flagMatrix.openFlagFile",
@@ -232,7 +237,7 @@
     "watch": "node esbuild.js --watch",
     "package": "node esbuild.js --production",
     "typecheck": "tsc -p ./",
-    "test": "node esbuild.js --tests && node dist-test/flagFileParser.test.js",
+    "test": "node esbuild.js --tests && node dist-test/flagFileParser.test.js && node dist-test/exportedConsts.test.js",
     "publish": "vsce publish",
     "vsix": "vsce package"
   },

@@ -9,11 +9,11 @@ async function main() {
   // stays external so the real compiler is require()d at test time.
   if (process.argv.includes('--tests')) {
     await esbuild.build({
-      entryPoints: ['test/flagFileParser.test.ts'],
+      entryPoints: ['test/flagFileParser.test.ts', 'test/exportedConsts.test.ts'],
       bundle: true,
       format: 'cjs',
       platform: 'node',
-      outfile: 'dist-test/flagFileParser.test.js',
+      outdir: 'dist-test',
       sourcemap: false,
       alias: { vscode: require('path').resolve(__dirname, 'test/vscode-stub.ts') },
       external: ['typescript', 'node:test', 'node:assert/strict'],

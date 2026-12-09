@@ -45,7 +45,7 @@ export interface UsageScanResult {
   /**
    * Occurrences of keys that are not defined in the flag file, scoped to
    * helper calls (`isFeatureEnabled('key')`) and direct object accesses
-   * (`allowedFeatures['key']`).
+   * (`featureFlags['key']`).
    */
   readonly undefinedKeyUsages: readonly Usage[];
   readonly scannedFileCount: number;

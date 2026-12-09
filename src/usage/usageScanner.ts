@@ -15,7 +15,7 @@ const STRING_LITERAL_RE = /(['"`])([^'"`\n]*)\1/g;
  * Scopes the "used but not defined" diagnostic so ordinary application
  * strings never end up in Problems: only helper calls
  * (`isFeatureEnabled('…')`) and direct object accesses
- * (`allowedFeatures['…']`) are considered.
+ * (`featureFlags['…']`) are considered.
  */
 function callSiteRegexes(config: FlagMatrixConfig): RegExp[] {
   const keyClass = "[^'\"`\\n]";
