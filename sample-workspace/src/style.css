@@ -1,0 +1,66 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #14161a;
+  color: #e8e8e8;
+}
+#app {
+  max-width: 780px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  display: grid;
+  gap: 1rem;
+}
+.env-bar { display: flex; gap: .5rem; }
+.env {
+  padding: .4rem 1rem;
+  border-radius: 999px;
+  border: 1px solid #3a3f47;
+  background: #1d2026;
+  color: #cfcfcf;
+  cursor: pointer;
+}
+.env.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+.card {
+  background: #1d2026;
+  border: 1px solid #2c313a;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+}
+.card h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.tag {
+  display: inline-block;
+  padding: .15rem .6rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  margin-bottom: .6rem;
+}
+.tag.on { background: #143d2b; color: #4ade80; }
+.tag.off { background: #3d1f1f; color: #f87171; }
+input {
+  padding: .5rem .75rem;
+  border-radius: 8px;
+  border: 1px solid #3a3f47;
+  background: #14161a;
+  color: inherit;
+  width: 100%;
+}
+.chips { display: flex; gap: .5rem; margin-top: .5rem; }
+.chip {
+  font-size: .75rem;
+  padding: .25rem .7rem;
+  border-radius: 999px;
+  background: #262b33;
+}
+.hint {
+  color: #8b93a1;
+  font-size: .85rem;
+  text-align: center;
+}
+ol { margin: .3rem 0 0; padding-left: 1.2rem; }

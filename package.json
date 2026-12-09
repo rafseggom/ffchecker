@@ -1,0 +1,245 @@
+{
+  "name": "flag-matrix",
+  "displayName": "Flag Matrix",
+  "description": "Local feature flag explorer: view, toggle and audit the flags that live in your code — no account, no cloud.",
+  "version": "0.1.0",
+  "publisher": "rafseggom",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "feature flags",
+    "feature toggles",
+    "flags",
+    "local",
+    "explorer"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rafseggom/ffchecker"
+  },
+  "bugs": {
+    "url": "https://github.com/rafseggom/ffchecker/issues"
+  },
+  "homepage": "https://github.com/rafseggom/ffchecker#readme",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "flagMatrix",
+          "title": "Flag Matrix",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "flagMatrix": [
+        {
+          "id": "flagMatrix.byFlag",
+          "name": "By Flag"
+        },
+        {
+          "id": "flagMatrix.byEnv",
+          "name": "By Environment"
+        },
+        {
+          "id": "flagMatrix.problems",
+          "name": "Problems"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "flagMatrix.byFlag",
+        "contents": "No feature flags found.\nThis workspace has no file matching `feature-flags.ts` with an exported `allowedFeatures` const.\n[Check the flag file settings](command:workbench.action.openSettings?%22%40ext%3Aflag-matrix%22)\n[Refresh](command:flagMatrix.refresh)"
+      },
+      {
+        "view": "flagMatrix.byEnv",
+        "contents": "Flag file not found.\nCreate `feature-flags.ts` exporting `allowedFeatures` to see your flags organized by environment.\n[Check the settings](command:workbench.action.openSettings?%22%40ext%3Aflag-matrix%22)"
+      },
+      {
+        "view": "flagMatrix.problems",
+        "contents": "Nothing to report.\nOnce a flag file is present, undefined keys (typos) and unused flags will appear here.\n[Refresh](command:flagMatrix.refresh)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "flagMatrix.refresh",
+        "title": "Refresh Feature Flags",
+        "category": "Flag Matrix",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "flagMatrix.openFlagFile",
+        "title": "Open Flag File",
+        "category": "Flag Matrix"
+      },
+      {
+        "command": "flagMatrix.goToDefinition",
+        "title": "Go to Flag Definition",
+        "category": "Flag Matrix"
+      },
+      {
+        "command": "flagMatrix.goToUsage",
+        "title": "Open Flag Usage",
+        "category": "Flag Matrix"
+      },
+      {
+        "command": "flagMatrix.copyKey",
+        "title": "Copy Flag Key",
+        "category": "Flag Matrix"
+      },
+      {
+        "command": "flagMatrix.toggleEnv",
+        "title": "Toggle Environment",
+        "category": "Flag Matrix"
+      },
+      {
+        "command": "flagMatrix.enableAllEnvironments",
+        "title": "Enable in All Environments",
+        "category": "Flag Matrix"
+      },
+      {
+        "command": "flagMatrix.disableAllEnvironments",
+        "title": "Disable in All Environments",
+        "category": "Flag Matrix"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "flagMatrix.goToDefinition",
+          "when": "false"
+        },
+        {
+          "command": "flagMatrix.goToUsage",
+          "when": "false"
+        },
+        {
+          "command": "flagMatrix.copyKey",
+          "when": "false"
+        },
+        {
+          "command": "flagMatrix.toggleEnv",
+          "when": "false"
+        },
+        {
+          "command": "flagMatrix.enableAllEnvironments",
+          "when": "false"
+        },
+        {
+          "command": "flagMatrix.disableAllEnvironments",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "flagMatrix.refresh",
+          "when": "view == 'flagMatrix.byFlag' || view == 'flagMatrix.byEnv' || view == 'flagMatrix.problems'",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "flagMatrix.enableAllEnvironments",
+          "when": "viewItem =~ /flagMatrix\\.(flagNode|envNode)/",
+          "group": "1_toggle@1"
+        },
+        {
+          "command": "flagMatrix.disableAllEnvironments",
+          "when": "viewItem =~ /flagMatrix\\.(flagNode|envNode)/",
+          "group": "1_toggle@2"
+        },
+        {
+          "command": "flagMatrix.goToDefinition",
+          "when": "viewItem =~ /flagMatrix\\.(flagNode|envNode|problemFlagNode)/",
+          "group": "2_navigation@1"
+        },
+        {
+          "command": "flagMatrix.copyKey",
+          "when": "viewItem =~ /flagMatrix\\.(flagNode|envNode|problemFlagNode)/",
+          "group": "3_clipboard@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Flag Matrix",
+      "properties": {
+        "flagMatrix.flagFileGlob": {
+          "type": "string",
+          "default": "**/{flags,feature-flags,featureFlags}.ts",
+          "markdownDescription": "Glob that locates the flag file. Works with any exported `const` object of flags — see `flagMatrix.constantName` to match your naming."
+        },
+        "flagMatrix.constantName": {
+          "type": "string",
+          "default": "featureFlags",
+          "markdownDescription": "Name of the exported `const` object that holds the flags. Environment names are auto-detected from its entries."
+        },
+        "flagMatrix.environments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "uniqueItems": true,
+          "markdownDescription": "Environment names (e.g. `dev`, `pre`, `pro`). Empty = auto-detect as the union of the properties inside each flag entry."
+        },
+        "flagMatrix.helperFunctionNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "isFeatureEnabled"
+          ],
+          "markdownDescription": "Helper functions used to check flags (e.g. `isFeatureEnabled('my flag')`). Used to scope the *used but not defined* diagnostic. Direct object accesses (`featureFlags['key']`) are always checked too."
+        },
+        "flagMatrix.usageInclude": {
+          "type": "string",
+          "default": "**/*.{ts,tsx,js,jsx,mjs,cjs}",
+          "markdownDescription": "Glob of files scanned for flag usages."
+        },
+        "flagMatrix.usageExclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/dist/**",
+            "**/build/**",
+            "**/out/**",
+            "**/.git/**",
+            "**/coverage/**"
+          ],
+          "markdownDescription": "Globs excluded from the workspace usage sweep."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "node esbuild.js --production",
+    "watch": "node esbuild.js --watch",
+    "package": "node esbuild.js --production",
+    "typecheck": "tsc -p ./",
+    "publish": "vsce publish",
+    "vsix": "vsce package"
+  },
+  "dependencies": {
+    "typescript": "^5.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.25.0"
+  }
+}

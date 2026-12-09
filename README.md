@@ -1,0 +1,118 @@
+# Flag Matrix
+
+Local feature flag explorer for VS Code. Your flags live in your code —
+Flag Matrix shows them all, lets you toggle them per environment with one
+click, and keeps the flag file honest. No account, no cloud, no magic:
+toggles are ordinary, undoable text edits you can see in your SCM diff.
+
+## Why
+
+The official extensions from LaunchDarkly, ConfigCat or PostHog manage flags
+that live in *their* cloud. Flag Matrix is for the other half of the world:
+teams whose flags are plain code — a TypeScript file exporting an object.
+
+## The flag file format
+
+Any exported `const` object mapping flag keys to **environment → boolean**
+maps works. Environments are auto-detected from the file itself:
+
+```ts
+export const featureFlags = {
+  'dark mode':          { dev: true,  staging: true,  prod: false },
+  'new search filters': { dev: false, staging: false, prod: false },
+};
+```
+
+Zero-config for the common cases (`flags.ts`, `feature-flags.ts`,
+`featureFlags.ts` exporting `featureFlags`). If your project names things
+differently, point Flag Matrix at it once — the setting lives in your
+repo's `.vscode/settings.json` and stays with your team:
+
+```jsonc
+// .vscode/settings.json — your repo, your naming
+{
+  "flagMatrix.flagFileGlob": "**/src/toggles.ts",
+  "flagMatrix.constantName": "MY_FLAGS"
+}
+```
+
+A `keyof`-typed helper makes consumption typo-proof in the code base
+(optional, but recommended — Flag Matrix detects both helpers and direct
+object accesses):
+
+```ts
+export function isFeatureEnabled(flag: keyof typeof featureFlags, env: Environment): boolean
+```
+
+## Views
+
+- **By Flag** — one row per flag with its environment summary (`dev ✓  staging ✓  prod ✗`),
+  expandable to one checkbox per environment and an **Usages (N)** node listing
+  every occurrence of the flag in the workspace (file · line, click to open).
+  Click a flag to jump to its definition.
+- **By Environment** — answers "what is enabled in prod?" at a glance, with
+  per-environment counters and one checkbox per flag.
+- **Problems** — keys used but never defined (likely typos, scoped to helper
+  calls and direct object accesses so ordinary strings never spam the panel)
+  and flags defined but never used (cleanup candidates). Findings also appear
+  in the standard Problems panel.
+
+Context menu on any flag: *Enable/Disable in all environments* (a single undo
+step), *Go to definition*, *Copy flag key*.
+
+## How toggling works
+
+The flag file is parsed with the real TypeScript parser (`ts.createSourceFile`);
+the edit replaces exactly the `true`/`false` token via `vscode.WorkspaceEdit`.
+Formatting, comments and order are untouched, and a single `Ctrl+Z` reverts it.
+
+## Settings
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `flagMatrix.flagFileGlob` | `**/{flags,feature-flags,featureFlags}.ts` | Glob that locates the flag file |
+| `flagMatrix.constantName` | `featureFlags` | Exported const that holds the flags |
+| `flagMatrix.environments` | `[]` (auto-detect) | Fixed environment names |
+| `flagMatrix.helperFunctionNames` | `["isFeatureEnabled"]` | Helpers recognized in the typo diagnostic |
+| `flagMatrix.usageInclude` | `**/*.{ts,tsx,js,jsx,mjs,cjs}` | Files scanned for usages |
+| `flagMatrix.usageExclude` | `node_modules`, `dist`, `build`, `out`, `.git`, `coverage` | Never scanned |
+
+## Development
+
+```bash
+npm install
+npm run watch      # esbuild in watch mode
+```
+
+Then open the project in VS Code and press **F5** ("Run Extension"): a
+development host opens the bundled `sample-workspace` — a tiny Vite store
+demo ("Mi Tienda") with a flag file, a typed helper, healthy usages, one
+typo and one abandoned flag, so you can watch toggles hot-reload a real UI.
+
+```bash
+npm run typecheck
+npm run package     # production bundle → dist/extension.js
+npm run vsix        # package → .vsix
+```
+
+## Packaging notes
+
+- `typescript` is an **external, lazy** dependency: it is not bundled and is
+  only `require`d when a flag file is actually parsed, so activation in
+  workspaces without flags costs nothing. The `.vsix` ships a trimmed
+  TypeScript compiler (~1.6 MB compressed) — see the roadmap for a lighter
+  parser.
+- Publishing is automated: CI typechecks and builds on every push, and a
+  `v*` tag publishes to the Marketplace, attaching the `.vsix` to the
+  GitHub Release.
+
+## Roadmap
+
+- More detector shapes: JSON/YAML flag files, plain boolean maps
+- CodeLens over flag definitions; "new flag" command
+- Localization (`package.nls.*.json`)
+- Lighter on-demand parser to drop the `typescript` dependency
+
+## License
+
+TBD — decide before Marketplace submission.
