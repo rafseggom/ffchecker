@@ -116,4 +116,4 @@ npm run vsix        # package → .vsix
 
 ## License
 
-TBD — decide before Marketplace submission.
+[MIT](LICENSE) — free to use, modify and redistribute, attribution required.

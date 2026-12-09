@@ -23,3 +23,4 @@ First public release.
 - CI: typecheck + production build on every push; Marketplace publish on
   `v*` tags via Trusted Publishing (OIDC, no PAT), with the `.vsix`
   attached to the GitHub Release
+- MIT licensed
