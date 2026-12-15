@@ -84,6 +84,11 @@
         "category": "Flag Matrix"
       },
       {
+        "command": "flagMatrix.clearLocalConfig",
+        "title": "Clear Local Configuration",
+        "category": "Flag Matrix"
+      },
+      {
         "command": "flagMatrix.openFlagFile",
         "title": "Open Flag File",
         "category": "Flag Matrix"

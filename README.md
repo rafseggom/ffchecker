@@ -35,10 +35,15 @@ Zero-config for the common cases (`flags.ts`, `feature-flags.ts`,
 `featureFlags.ts` exporting `featureFlags`). If your project names things
 differently, don't touch settings by hand: click **Pick your flag file…**
 in the Flag Matrix view (or run `Flag Matrix: Pick Flag File…` from the
-palette), choose the file, confirm the exported const — Flag Matrix
-detects the candidates from the file itself and writes exactly what's
-missing into your repo's `.vscode/settings.json`, where it stays with your
-team:
+palette), choose the file, confirm the exported const, and pick where the
+configuration lives:
+
+- **This PC only (recommended)** — stored in VS Code's local workspace
+  storage, outside the repo. Nothing is written to `.vscode/settings.json`,
+  nothing is committed or synced, and your teammates are not affected.
+  Use `Flag Matrix: Clear Local Configuration` to remove it.
+- **Workspace settings** — written to `.vscode/settings.json` so you can
+  commit it and share the setup with everyone who opens the repo:
 
 ```jsonc
 // .vscode/settings.json — your repo, your naming
@@ -48,6 +53,11 @@ team:
   "flagMatrix.constantName": "MY_FLAGS"
 }
 ```
+
+Both can coexist: a local override takes precedence over workspace settings
+for that folder, and the rest of the settings fall back to the workspace
+file. Saving to workspace settings clears the matching local keys so the
+shared values take effect.
 
 A `keyof`-typed helper makes consumption typo-proof in the code base
 (optional, but recommended — Flag Matrix detects both helpers and direct
@@ -89,6 +99,10 @@ Formatting, comments and order are untouched, and a single `Ctrl+Z` reverts it.
 | `flagMatrix.helperFunctionNames` | `["isFeatureEnabled"]` | Helpers recognized in the typo diagnostic |
 | `flagMatrix.usageInclude` | `**/*.{ts,tsx,js,jsx,mjs,cjs}` | Files scanned for usages |
 | `flagMatrix.usageExclude` | `node_modules`, `dist`, `build`, `out`, `.git`, `coverage` | Never scanned |
+
+Configuration is resolved per workspace folder with this precedence:
+local configuration saved from the setup wizard (this PC only) → workspace
+settings (`.vscode/settings.json`) → user settings → defaults.
 
 ## Development
 

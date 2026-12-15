@@ -1,5 +1,10 @@
 import * as vscode from 'vscode';
-import { readConfig } from '../config';
+import {
+  hasLocalConfig,
+  readConfig,
+  removeLocalConfigKeys,
+  saveLocalConfig,
+} from '../config';
 import { findExportedConstCandidates } from '../detector/exportedConsts';
 import { readFileText } from '../util/file';
 
@@ -18,6 +23,12 @@ export interface FlagSetupDeps {
 
 interface ConstPick extends vscode.QuickPickItem {
   readonly constName?: string;
+}
+
+type ConfigScope = 'local' | 'workspace';
+
+interface ScopePick extends vscode.QuickPickItem {
+  readonly scope: ConfigScope;
 }
 
 /**
@@ -94,11 +105,35 @@ async function chooseConstantName(candidates: readonly ConstPick[]): Promise<str
   });
 }
 
+async function chooseConfigScope(pickedUri: vscode.Uri): Promise<ConfigScope | undefined> {
+  const localExists = hasLocalConfig(pickedUri);
+  const items: ScopePick[] = [
+    {
+      scope: 'local',
+      label: 'This PC only (recommended)',
+      description: localExists ? 'update local config' : 'not committed · not shared',
+      detail:
+        'Saved in VS Code local workspace storage. Nothing is written to .vscode/settings.json and nothing goes to the repo.',
+    },
+    {
+      scope: 'workspace',
+      label: 'Workspace settings (.vscode/settings.json)',
+      description: 'committed · shared with the team',
+      detail:
+        'Written to this workspace folder so everyone who opens the repo gets the same setup.',
+    },
+  ];
+  const choice = await vscode.window.showQuickPick(items, {
+    title: 'Flag Matrix: where should this configuration live?',
+    placeHolder: 'Pick local for just your PC, or workspace to share it with the team',
+  });
+  return choice?.scope;
+}
+
 /**
  * Plug-and-play setup: pick the flag file with a dialog, detect its exported
- * const (or ask), and write exactly the settings that are missing into the
- * workspace folder's `.vscode/settings.json` — comments and unrelated keys
- * are preserved by the configuration API.
+ * const (or ask), choose whether the config stays local to this PC or is
+ * shared in the workspace's `.vscode/settings.json`, and write it.
  */
 export async function runFlagFileSetup(deps: FlagSetupDeps): Promise<void> {
   if (vscode.workspace.workspaceFolders === undefined) {
@@ -141,28 +176,55 @@ export async function runFlagFileSetup(deps: FlagSetupDeps): Promise<void> {
     return;
   }
 
-  const config = readConfig();
-  const scoped = vscode.workspace.getConfiguration('flagMatrix', pickedUri);
+  const scope = await chooseConfigScope(pickedUri);
+  if (scope === undefined) {
+    return;
+  }
+
   let globWritten = false;
-  let nameWritten = false;
+  let localWritten = false;
+  const changes: string[] = [];
 
-  if (!(await globMatches(pickedUri, config.flagFileGlob))) {
-    await scoped.update('flagFileGlob', relativeGlob, vscode.ConfigurationTarget.WorkspaceFolder);
-    globWritten = true;
-  }
-  if (constName !== config.constantName) {
-    await scoped.update('constantName', constName, vscode.ConfigurationTarget.WorkspaceFolder);
-    nameWritten = true;
-  }
+  if (scope === 'local') {
+    await saveLocalConfig(pickedUri, {
+      flagFileGlob: relativeGlob,
+      constantName: constName,
+    });
+    localWritten = true;
+    changes.push('flagFileGlob → ' + relativeGlob, 'constantName → ' + constName);
+  } else {
+    // A local override would shadow the shared workspace settings; drop the
+    // two keys we are about to write so the team config takes effect.
+    await removeLocalConfigKeys(pickedUri, ['flagFileGlob', 'constantName']);
 
-  const changes = [
-    globWritten ? 'flagFileGlob → ' + relativeGlob : undefined,
-    nameWritten ? 'constantName → ' + constName : undefined,
-  ].filter((entry): entry is string => entry !== undefined);
+    const config = readConfig(pickedUri);
+    const scoped = vscode.workspace.getConfiguration('flagMatrix', pickedUri);
+    let nameWritten = false;
+
+    if (!(await globMatches(pickedUri, config.flagFileGlob))) {
+      await scoped.update('flagFileGlob', relativeGlob, vscode.ConfigurationTarget.WorkspaceFolder);
+      globWritten = true;
+    }
+    if (constName !== config.constantName) {
+      await scoped.update('constantName', constName, vscode.ConfigurationTarget.WorkspaceFolder);
+      nameWritten = true;
+    }
+
+    if (globWritten) {
+      changes.push('flagFileGlob → ' + relativeGlob);
+    }
+    if (nameWritten) {
+      changes.push('constantName → ' + constName);
+    }
+  }
 
   if (changes.length === 0) {
     void vscode.window.showInformationMessage(
-      `Flag Matrix: ${relativeGlob} (const ${constName}) was already configured.`,
+      `Flag Matrix: ${relativeGlob} (const ${constName}) was already configured in workspace settings.`,
+    );
+  } else if (localWritten) {
+    void vscode.window.showInformationMessage(
+      `Flag Matrix configured locally (this PC only): ${changes.join('  ·  ')}`,
     );
   } else {
     void vscode.window.showInformationMessage(`Flag Matrix configured: ${changes.join('  ·  ')}`);
@@ -170,7 +232,7 @@ export async function runFlagFileSetup(deps: FlagSetupDeps): Promise<void> {
 
   if (deps.isCoreActivated()) {
     // The core is bound to one flag file for the session. A same-file
-    // constant rename refreshes live via its settings listener; a different
+    // constant rename refreshes live via its config listener; a different
     // flag file needs a fresh activation, so offer a reload.
     const sameFile = deps.activeFlagFileUri()?.toString() === pickedUri.toString();
     if (globWritten || !sameFile) {

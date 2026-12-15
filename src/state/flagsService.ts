@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { readConfig } from '../config';
+import { onDidChangeLocalConfig, readConfig } from '../config';
 import { parseFlagFile } from '../detector/flagFileParser';
 import { FlagFile, ProblemsModel, Usage } from '../model';
 import { buildAllEnvsEdit, buildEnvToggleEdit } from '../toggle/toggler';
@@ -57,6 +57,11 @@ export class FlagsService implements vscode.Disposable {
           this.scheduleRefresh();
         }
       }),
+      onDidChangeLocalConfig(() => {
+        // Local (workspaceState) config changes apply immediately too.
+        this.armWatcher();
+        this.scheduleRefresh();
+      }),
       vscode.workspace.onDidChangeConfiguration(e => {
         // flagMatrix.* settings changes (constantName, globs, helpers…) apply
         // immediately: re-arm the watcher and refresh — no reload needed
@@ -73,7 +78,7 @@ export class FlagsService implements vscode.Disposable {
     for (const d of this._watcherSubs) {
       d.dispose();
     }
-    const config = readConfig();
+    const config = readConfig(this._flagFileUri);
     const watcher = vscode.workspace.createFileSystemWatcher(config.flagFileGlob);
     const matches = (uri: vscode.Uri): boolean => uri.toString() === this._flagFileUri.toString();
     this._watcherSubs = [
@@ -112,7 +117,7 @@ export class FlagsService implements vscode.Disposable {
   }
 
   async refresh(): Promise<void> {
-    const config = readConfig();
+    const config = readConfig(this._flagFileUri);
     const text = await readFlagFileText(this._flagFileUri);
     if (text === undefined) {
       return;
@@ -207,7 +212,7 @@ export class FlagsService implements vscode.Disposable {
   }
 
   async setEnv(key: string, env: string, target: boolean): Promise<boolean> {
-    const config = readConfig();
+    const config = readConfig(this._flagFileUri);
     const toggle = await buildEnvToggleEdit(this._flagFileUri, config.constantName, key, env, target);
     if (!toggle || toggle.edit.size === 0) {
       return false;
@@ -216,7 +221,7 @@ export class FlagsService implements vscode.Disposable {
   }
 
   async setAllEnvironments(key: string, target: boolean): Promise<boolean> {
-    const config = readConfig();
+    const config = readConfig(this._flagFileUri);
     const edit = await buildAllEnvsEdit(this._flagFileUri, config.constantName, key, target);
     if (!edit || edit.size === 0) {
       return false;

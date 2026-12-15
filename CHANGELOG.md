@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **Local or shared setup**: after picking the flag file and confirming the
+  exported const, the wizard now asks where the configuration should live.
+  **This PC only (recommended)** stores it in VS Code's local workspace
+  storage — never written to `.vscode/settings.json`, never committed or
+  synced. **Workspace settings** keeps the previous behaviour of writing
+  `.vscode/settings.json` for the team. Local overrides take precedence
+  over workspace settings per folder, and are applied live without reload.
+- New command `Flag Matrix: Clear Local Configuration` to remove the local
+  override and fall back to workspace/user settings.
+
 ## 0.2.0 (2026-12-09)
 
 - **Plug-and-play setup**: when no flag file matches, the Flag Matrix views
