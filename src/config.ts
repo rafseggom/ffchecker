@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 export interface FlagMatrixConfig {
   readonly flagFileGlob: string;
   readonly constantName: string;
+  readonly groupSeparator: string;
   readonly environments: readonly string[];
   readonly helperFunctionNames: readonly string[];
   readonly usageInclude: string;
@@ -12,6 +13,7 @@ export interface FlagMatrixConfig {
 const DEFAULTS: FlagMatrixConfig = {
   flagFileGlob: '**/{flags,feature-flags,featureFlags}.ts',
   constantName: 'featureFlags',
+  groupSeparator: '-',
   environments: [],
   helperFunctionNames: ['isFeatureEnabled'],
   usageInclude: '**/*.{ts,tsx,js,jsx,mjs,cjs}',
@@ -77,6 +79,7 @@ export function readConfig(scopeUri?: vscode.Uri): FlagMatrixConfig {
   const base: FlagMatrixConfig = {
     flagFileGlob: cfg.get<string>('flagFileGlob', DEFAULTS.flagFileGlob),
     constantName: cfg.get<string>('constantName', DEFAULTS.constantName),
+    groupSeparator: cfg.get<string>('groupSeparator', DEFAULTS.groupSeparator),
     environments: cfg.get<string[]>('environments', [...DEFAULTS.environments]),
     helperFunctionNames: cfg.get<string[]>('helperFunctionNames', [...DEFAULTS.helperFunctionNames]),
     usageInclude: cfg.get<string>('usageInclude', DEFAULTS.usageInclude),

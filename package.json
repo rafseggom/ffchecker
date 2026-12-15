@@ -2,7 +2,7 @@
   "name": "flag-matrix",
   "displayName": "Flag Matrix",
   "description": "Local feature flag explorer: view, toggle and audit the flags that live in your code — no account, no cloud.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "MIT",
   "publisher": "rafseggom",
   "engines": {
@@ -77,6 +77,24 @@
         "title": "Refresh Feature Flags",
         "category": "Flag Matrix",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "flagMatrix.collapseByFlag",
+        "title": "Collapse All (By Flag)",
+        "category": "Flag Matrix",
+        "icon": "$(collapse-all)"
+      },
+      {
+        "command": "flagMatrix.collapseByEnv",
+        "title": "Collapse All (By Environment)",
+        "category": "Flag Matrix",
+        "icon": "$(collapse-all)"
+      },
+      {
+        "command": "flagMatrix.collapseProblems",
+        "title": "Collapse All (Problems)",
+        "category": "Flag Matrix",
+        "icon": "$(collapse-all)"
       },
       {
         "command": "flagMatrix.searchByFlag",
@@ -203,37 +221,52 @@
         {
           "command": "flagMatrix.refresh",
           "when": "view == 'flagMatrix.byFlag' || view == 'flagMatrix.byEnv' || view == 'flagMatrix.problems'",
-          "group": "navigation"
+          "group": "navigation@0"
+        },
+        {
+          "command": "flagMatrix.collapseByFlag",
+          "when": "view == 'flagMatrix.byFlag'",
+          "group": "navigation@1"
         },
         {
           "command": "flagMatrix.searchByFlag",
           "when": "view == 'flagMatrix.byFlag'",
-          "group": "navigation@2"
+          "group": "navigation@3"
         },
         {
           "command": "flagMatrix.clearByFlagSearch",
           "when": "view == 'flagMatrix.byFlag' && flagMatrixByFlagFilterActive",
+          "group": "navigation@2"
+        },
+        {
+          "command": "flagMatrix.collapseByEnv",
+          "when": "view == 'flagMatrix.byEnv'",
           "group": "navigation@1"
         },
         {
           "command": "flagMatrix.searchByEnv",
           "when": "view == 'flagMatrix.byEnv'",
-          "group": "navigation@2"
+          "group": "navigation@3"
         },
         {
           "command": "flagMatrix.clearByEnvSearch",
           "when": "view == 'flagMatrix.byEnv' && flagMatrixByEnvFilterActive",
+          "group": "navigation@2"
+        },
+        {
+          "command": "flagMatrix.collapseProblems",
+          "when": "view == 'flagMatrix.problems'",
           "group": "navigation@1"
         },
         {
           "command": "flagMatrix.searchProblems",
           "when": "view == 'flagMatrix.problems'",
-          "group": "navigation@2"
+          "group": "navigation@3"
         },
         {
           "command": "flagMatrix.clearProblemsSearch",
           "when": "view == 'flagMatrix.problems' && flagMatrixProblemsFilterActive",
-          "group": "navigation@1"
+          "group": "navigation@2"
         }
       ],
       "view/item/context": [
@@ -271,6 +304,11 @@
           "type": "string",
           "default": "featureFlags",
           "markdownDescription": "Name of the exported `const` object that holds the flags. Environment names are auto-detected from its entries."
+        },
+        "flagMatrix.groupSeparator": {
+          "type": "string",
+          "default": "-",
+          "markdownDescription": "Separator used to group flags into collapsible prefix folders by the part of the name before the first separator (e.g. `tienda-carro` and `tienda-chat` fall under the group `tienda`). Groups appear when at least two flags share the prefix. Set to an empty string to disable grouping."
         },
         "flagMatrix.environments": {
           "type": "array",
@@ -320,7 +358,7 @@
     "watch": "node esbuild.js --watch",
     "package": "node esbuild.js --production",
     "typecheck": "tsc -p ./",
-    "test": "node esbuild.js --tests && node dist-test/flagFileParser.test.js && node dist-test/exportedConsts.test.js && node dist-test/filter.test.js",
+    "test": "node esbuild.js --tests && node dist-test/flagFileParser.test.js && node dist-test/exportedConsts.test.js && node dist-test/filter.test.js && node dist-test/grouping.test.js",
     "publish": "vsce publish",
     "vsix": "vsce package"
   },

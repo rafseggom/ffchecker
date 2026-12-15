@@ -147,6 +147,44 @@ export function activateCore(context: vscode.ExtensionContext, flagFileUri: vsco
         }
       }
     }),
+    byFlagView.onDidExpandElement(event => {
+      if (event.element.kind === 'group') {
+        byFlag.setGroupExpanded(event.element.prefix, true);
+      } else if (event.element.kind === 'flag') {
+        byFlag.setFlagExpanded(event.element.key, true);
+      }
+    }),
+    byFlagView.onDidCollapseElement(event => {
+      if (event.element.kind === 'group') {
+        byFlag.setGroupExpanded(event.element.prefix, false);
+      } else if (event.element.kind === 'flag') {
+        byFlag.setFlagExpanded(event.element.key, false);
+      }
+    }),
+    byEnvView.onDidExpandElement(event => {
+      if (event.element.kind === 'envGroup') {
+        byEnv.setEnvExpanded(event.element.env, true);
+      } else if (event.element.kind === 'prefixGroup') {
+        byEnv.setPrefixExpanded(event.element.env, event.element.prefix, true);
+      }
+    }),
+    byEnvView.onDidCollapseElement(event => {
+      if (event.element.kind === 'envGroup') {
+        byEnv.setEnvExpanded(event.element.env, false);
+      } else if (event.element.kind === 'prefixGroup') {
+        byEnv.setPrefixExpanded(event.element.env, event.element.prefix, false);
+      }
+    }),
+    problemsView.onDidExpandElement(event => {
+      if (event.element.kind === 'group') {
+        problems.setGroupExpanded(event.element.group, true);
+      }
+    }),
+    problemsView.onDidCollapseElement(event => {
+      if (event.element.kind === 'group') {
+        problems.setGroupExpanded(event.element.group, false);
+      }
+    }),
   );
 
   const register = (id: string, handler: (...args: never[]) => unknown): void => {
@@ -155,6 +193,18 @@ export function activateCore(context: vscode.ExtensionContext, flagFileUri: vsco
 
   register('flagMatrix.refresh', () => {
     void service.refresh();
+  });
+
+  register('flagMatrix.collapseByFlag', () => {
+    byFlag.collapseAll();
+  });
+
+  register('flagMatrix.collapseByEnv', () => {
+    byEnv.collapseAll();
+  });
+
+  register('flagMatrix.collapseProblems', () => {
+    problems.collapseAll();
   });
 
   register('flagMatrix.searchByFlag', () => {

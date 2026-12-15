@@ -93,6 +93,29 @@ appears in the title bar, and clicking the “No flags match…” row clears it
 The three views keep independent filters, so you can search something different
 in each one.
 
+### Grouping and collapsing
+
+Flags that share the part before the first separator are grouped into
+collapsible prefix folders in **By Flag** and **By Environment**. For example,
+with the default separator `-`, these flags:
+
+```ts
+'tienda-carro':      { dev: true,  prod: false },
+'tienda-escaparate': { dev: false, prod: false },
+'tienda-chat':       { dev: true,  prod: true },
+```
+
+appear under a `tienda (3)` folder with `carro`, `escaparate` and `chat` as
+children. A prefix becomes a folder only when at least two flags use it, so a
+lone `foo-bar` stays flat. Change `flagMatrix.groupSeparator` to use another
+separator (e.g. `/`, `.` or `::`), or set it to an empty string to disable
+grouping.
+
+Every view has a **Collapse All** button (`$(collapse-all)`) in its title bar
+to close all groups/flags at once, mirroring the file explorer. Expansion state
+is remembered during the session, so refreshes and toggles do not reopen what
+you collapsed.
+
 ## How toggling works
 
 The flag file is parsed with the real TypeScript parser (`ts.createSourceFile`);
@@ -105,6 +128,7 @@ Formatting, comments and order are untouched, and a single `Ctrl+Z` reverts it.
 |---|---|---|
 | `flagMatrix.flagFileGlob` | `**/{flags,feature-flags,featureFlags}.ts` | Glob that locates the flag file |
 | `flagMatrix.constantName` | `featureFlags` | Exported const that holds the flags |
+| `flagMatrix.groupSeparator` | `-` | Separator for collapsible prefix groups (`tienda-carro` → `tienda`); empty disables grouping |
 | `flagMatrix.environments` | `[]` (auto-detect) | Fixed environment names |
 | `flagMatrix.helperFunctionNames` | `["isFeatureEnabled"]` | Helpers recognized in the typo diagnostic |
 | `flagMatrix.usageInclude` | `**/*.{ts,tsx,js,jsx,mjs,cjs}` | Files scanned for usages |

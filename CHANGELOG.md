@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0 (2026-12-15)
+
+- **Prefix folder tree**: flags sharing the part before the first separator
+  (e.g. `tienda-carro`, `tienda-escaparate`, `tienda-chat`) are grouped under a
+  collapsible `tienda` folder in **By Flag** and **By Environment**. Groups
+  need at least two flags sharing the prefix; child labels drop the redundant
+  prefix while tooltips/actions keep the full flag key. Configurable via
+  `flagMatrix.groupSeparator` (default `-`, empty string disables grouping).
+- **Collapse All** button in every view title bar (By Flag, By Environment,
+  Problems). Expansion state is tracked so refreshes/toggles keep collapsed
+  groups closed, just like the VS Code file explorer's collapse all.
+- Search filters compose with grouping: groups stay in place while filtering
+  and their counters reflect the number of matching flags.
+
 ## 0.4.0 (2026-12-15)
 
 - **Per-view search**: every view (**By Flag**, **By Environment** and

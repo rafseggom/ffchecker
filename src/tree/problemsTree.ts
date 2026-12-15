@@ -17,6 +17,7 @@ export class ProblemsTree implements vscode.TreeDataProvider<ProblemsNode> {
   private readonly _onDidChangeTreeData = new vscode.EventEmitter<ProblemsNode | undefined>();
   readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
   private _query = '';
+  private readonly collapsedGroups = new Set<'undefined' | 'unused'>();
 
   constructor(private readonly _service: FlagsService) {}
 
@@ -30,6 +31,25 @@ export class ProblemsTree implements vscode.TreeDataProvider<ProblemsNode> {
 
   setFilter(query: string): void {
     this._query = normalizeFilterQuery(query);
+    this.fire();
+  }
+
+  setGroupExpanded(group: 'undefined' | 'unused', expanded: boolean): void {
+    if (expanded) {
+      this.collapsedGroups.delete(group);
+    } else {
+      this.collapsedGroups.add(group);
+    }
+  }
+
+  collapseAll(): void {
+    const problems = this._service.problems;
+    if (problems.undefinedKeyUsages.length > 0) {
+      this.collapsedGroups.add('undefined');
+    }
+    if (problems.unusedFlags.length > 0) {
+      this.collapsedGroups.add('unused');
+    }
     this.fire();
   }
 
@@ -96,9 +116,12 @@ export class ProblemsTree implements vscode.TreeDataProvider<ProblemsNode> {
       const count = isUndefined
         ? this.filteredUndefined().length
         : this.filteredUnused().length;
+      const state = this.collapsedGroups.has(node.group)
+        ? vscode.TreeItemCollapsibleState.Collapsed
+        : vscode.TreeItemCollapsibleState.Expanded;
       const item = new vscode.TreeItem(
         isUndefined ? 'Used but not defined' : 'Defined but never used',
-        vscode.TreeItemCollapsibleState.Expanded,
+        state,
       );
       item.iconPath = new vscode.ThemeIcon(isUndefined ? 'warning' : 'info');
       item.description = `(${count})`;

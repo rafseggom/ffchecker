@@ -13,6 +13,7 @@ async function main() {
         'test/flagFileParser.test.ts',
         'test/exportedConsts.test.ts',
         'test/filter.test.ts',
+        'test/grouping.test.ts',
       ],
       bundle: true,
       format: 'cjs',
