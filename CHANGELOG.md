@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1 (2026-12-15)
+
+- **Fixed**: navigating to a flag definition or usage (`flagMatrix.goToDefinition`,
+  `flagMatrix.goToUsage`) could fail with *command not found* after the extension
+  woke up from dormant mode. The dormant `flagMatrix.openFlagFile` handler is now
+  disposed before the core registers its own, so VS Code no longer aborts
+  activation midway on a duplicate command registration and all commands get
+  registered.
+
 ## 0.5.0 (2026-12-15)
 
 - **Prefix folder tree**: flags sharing the part before the first separator
