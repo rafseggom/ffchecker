@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (2026-12-15)
+
+- **Per-view search**: every view (**By Flag**, **By Environment** and
+  **Problems**) now has its own search button in the title bar. Filter flags
+  by full or partial name (case-insensitive substring), with live filtering
+  while typing, result counter in the view header, clear button when active,
+  and independent filters per view. Empty results show a clickable
+  “No flags match…” row instead of the welcome screen.
+
 ## 0.3.0 (2026-12-15)
 
 - **Local or shared setup**: after picking the flag file and confirming the

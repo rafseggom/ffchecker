@@ -1,20 +1,36 @@
 import * as vscode from 'vscode';
 import { EnvState, orderedEnvStates, Usage } from '../model';
 import { FlagsService } from '../state/flagsService';
+import { matchesFlagQuery, normalizeFilterQuery } from './filter';
 import { stateLabel, stateMark } from './format';
 
 export type ByFlagNode =
   | { readonly kind: 'flag'; readonly key: string }
   | { readonly kind: 'env'; readonly key: string; readonly env: string }
   | { readonly kind: 'usages'; readonly key: string }
-  | { readonly kind: 'usage'; readonly usage: Usage };
+  | { readonly kind: 'usage'; readonly usage: Usage }
+  | { readonly kind: 'empty' };
 
 /** "By Flag" view: one row per flag, expandable to its environments and usages. */
 export class ByFlagTree implements vscode.TreeDataProvider<ByFlagNode> {
   private readonly _onDidChangeTreeData = new vscode.EventEmitter<ByFlagNode | undefined>();
   readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
+  private _query = '';
 
   constructor(private readonly _service: FlagsService) {}
+
+  get filterQuery(): string {
+    return this._query;
+  }
+
+  get hasFilter(): boolean {
+    return this._query !== '';
+  }
+
+  setFilter(query: string): void {
+    this._query = normalizeFilterQuery(query);
+    this.fire();
+  }
 
   fire(): void {
     this._onDidChangeTreeData.fire(undefined);
@@ -26,7 +42,11 @@ export class ByFlagTree implements vscode.TreeDataProvider<ByFlagNode> {
       return [];
     }
     if (node === undefined) {
-      return file.flags.map(f => ({ kind: 'flag', key: f.key }));
+      const flags = file.flags.filter(f => matchesFlagQuery(f.key, this._query));
+      if (flags.length === 0 && this.hasFilter) {
+        return [{ kind: 'empty' }];
+      }
+      return flags.map(f => ({ kind: 'flag', key: f.key }));
     }
     if (node.kind === 'flag') {
       const flag = file.flags.find(f => f.key === node.key);
@@ -50,6 +70,9 @@ export class ByFlagTree implements vscode.TreeDataProvider<ByFlagNode> {
   }
 
   getTreeItem(node: ByFlagNode): vscode.TreeItem {
+    if (node.kind === 'empty') {
+      return this.emptyItem();
+    }
     if (node.kind === 'flag') {
       return this.flagItem(node.key);
     }
@@ -60,6 +83,21 @@ export class ByFlagTree implements vscode.TreeDataProvider<ByFlagNode> {
       return this.usageItem(node.usage);
     }
     return this.envItem(node.key, node.env);
+  }
+
+  private emptyItem(): vscode.TreeItem {
+    const item = new vscode.TreeItem(
+      `No flags match "${this._query}"`,
+      vscode.TreeItemCollapsibleState.None,
+    );
+    item.iconPath = new vscode.ThemeIcon('search');
+    item.contextValue = 'flagMatrix.emptyNode';
+    item.command = {
+      command: 'flagMatrix.clearByFlagSearch',
+      title: 'Clear filter',
+    };
+    item.tooltip = 'Click to clear the filter.';
+    return item;
   }
 
   private flagItem(key: string): vscode.TreeItem {

@@ -2,7 +2,7 @@
   "name": "flag-matrix",
   "displayName": "Flag Matrix",
   "description": "Local feature flag explorer: view, toggle and audit the flags that live in your code — no account, no cloud.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "publisher": "rafseggom",
   "engines": {
@@ -79,6 +79,42 @@
         "icon": "$(refresh)"
       },
       {
+        "command": "flagMatrix.searchByFlag",
+        "title": "Search Flags (By Flag)…",
+        "category": "Flag Matrix",
+        "icon": "$(search)"
+      },
+      {
+        "command": "flagMatrix.clearByFlagSearch",
+        "title": "Clear By Flag Search",
+        "category": "Flag Matrix",
+        "icon": "$(close)"
+      },
+      {
+        "command": "flagMatrix.searchByEnv",
+        "title": "Search Flags (By Environment)…",
+        "category": "Flag Matrix",
+        "icon": "$(search)"
+      },
+      {
+        "command": "flagMatrix.clearByEnvSearch",
+        "title": "Clear By Environment Search",
+        "category": "Flag Matrix",
+        "icon": "$(close)"
+      },
+      {
+        "command": "flagMatrix.searchProblems",
+        "title": "Search Flags (Problems)…",
+        "category": "Flag Matrix",
+        "icon": "$(search)"
+      },
+      {
+        "command": "flagMatrix.clearProblemsSearch",
+        "title": "Clear Problems Search",
+        "category": "Flag Matrix",
+        "icon": "$(close)"
+      },
+      {
         "command": "flagMatrix.setup",
         "title": "Pick Flag File…",
         "category": "Flag Matrix"
@@ -149,6 +185,18 @@
         {
           "command": "flagMatrix.disableAllEnvironments",
           "when": "false"
+        },
+        {
+          "command": "flagMatrix.clearByFlagSearch",
+          "when": "false"
+        },
+        {
+          "command": "flagMatrix.clearByEnvSearch",
+          "when": "false"
+        },
+        {
+          "command": "flagMatrix.clearProblemsSearch",
+          "when": "false"
         }
       ],
       "view/title": [
@@ -156,6 +204,36 @@
           "command": "flagMatrix.refresh",
           "when": "view == 'flagMatrix.byFlag' || view == 'flagMatrix.byEnv' || view == 'flagMatrix.problems'",
           "group": "navigation"
+        },
+        {
+          "command": "flagMatrix.searchByFlag",
+          "when": "view == 'flagMatrix.byFlag'",
+          "group": "navigation@2"
+        },
+        {
+          "command": "flagMatrix.clearByFlagSearch",
+          "when": "view == 'flagMatrix.byFlag' && flagMatrixByFlagFilterActive",
+          "group": "navigation@1"
+        },
+        {
+          "command": "flagMatrix.searchByEnv",
+          "when": "view == 'flagMatrix.byEnv'",
+          "group": "navigation@2"
+        },
+        {
+          "command": "flagMatrix.clearByEnvSearch",
+          "when": "view == 'flagMatrix.byEnv' && flagMatrixByEnvFilterActive",
+          "group": "navigation@1"
+        },
+        {
+          "command": "flagMatrix.searchProblems",
+          "when": "view == 'flagMatrix.problems'",
+          "group": "navigation@2"
+        },
+        {
+          "command": "flagMatrix.clearProblemsSearch",
+          "when": "view == 'flagMatrix.problems' && flagMatrixProblemsFilterActive",
+          "group": "navigation@1"
         }
       ],
       "view/item/context": [
@@ -242,7 +320,7 @@
     "watch": "node esbuild.js --watch",
     "package": "node esbuild.js --production",
     "typecheck": "tsc -p ./",
-    "test": "node esbuild.js --tests && node dist-test/flagFileParser.test.js && node dist-test/exportedConsts.test.js",
+    "test": "node esbuild.js --tests && node dist-test/flagFileParser.test.js && node dist-test/exportedConsts.test.js && node dist-test/filter.test.js",
     "publish": "vsce publish",
     "vsix": "vsce package"
   },

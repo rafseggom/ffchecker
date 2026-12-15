@@ -1,11 +1,13 @@
 import * as vscode from 'vscode';
-import { Usage } from '../model';
+import { FlagDef, Usage } from '../model';
 import { FlagsService } from '../state/flagsService';
+import { matchesFlagQuery, normalizeFilterQuery } from './filter';
 
 export type ProblemsNode =
   | { readonly kind: 'group'; readonly group: 'undefined' | 'unused' }
   | { readonly kind: 'undefinedUsage'; readonly usage: Usage }
-  | { readonly kind: 'unusedFlag'; readonly key: string };
+  | { readonly kind: 'unusedFlag'; readonly key: string }
+  | { readonly kind: 'empty' };
 
 /**
  * "Problems" view: used-but-undefined keys (typos) and defined-but-unused
@@ -14,40 +16,86 @@ export type ProblemsNode =
 export class ProblemsTree implements vscode.TreeDataProvider<ProblemsNode> {
   private readonly _onDidChangeTreeData = new vscode.EventEmitter<ProblemsNode | undefined>();
   readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
+  private _query = '';
 
   constructor(private readonly _service: FlagsService) {}
+
+  get filterQuery(): string {
+    return this._query;
+  }
+
+  get hasFilter(): boolean {
+    return this._query !== '';
+  }
+
+  setFilter(query: string): void {
+    this._query = normalizeFilterQuery(query);
+    this.fire();
+  }
 
   fire(): void {
     this._onDidChangeTreeData.fire(undefined);
   }
 
+  private filteredUndefined(): Usage[] {
+    return this._service.problems.undefinedKeyUsages.filter(u =>
+      matchesFlagQuery(u.key, this._query),
+    );
+  }
+
+  private filteredUnused(): readonly FlagDef[] {
+    return this._service.problems.unusedFlags.filter(f => matchesFlagQuery(f.key, this._query));
+  }
+
   getChildren(node?: ProblemsNode): ProblemsNode[] {
     const problems = this._service.problems;
+    const undefinedUsages = this.filteredUndefined();
+    const unusedFlags = this.filteredUnused();
     if (node === undefined) {
+      const hasAnyProblem =
+        problems.undefinedKeyUsages.length > 0 || problems.unusedFlags.length > 0;
+      if (hasAnyProblem && this.hasFilter && undefinedUsages.length === 0 && unusedFlags.length === 0) {
+        return [{ kind: 'empty' }];
+      }
       const groups: ProblemsNode[] = [];
-      if (problems.undefinedKeyUsages.length > 0) {
+      if (undefinedUsages.length > 0) {
         groups.push({ kind: 'group', group: 'undefined' });
       }
-      if (problems.unusedFlags.length > 0) {
+      if (unusedFlags.length > 0) {
         groups.push({ kind: 'group', group: 'unused' });
       }
       return groups;
     }
     if (node.kind === 'group' && node.group === 'undefined') {
-      return problems.undefinedKeyUsages.map(usage => ({ kind: 'undefinedUsage', usage }));
+      return undefinedUsages.map(usage => ({ kind: 'undefinedUsage', usage }));
     }
     if (node.kind === 'group' && node.group === 'unused') {
-      return problems.unusedFlags.map(f => ({ kind: 'unusedFlag', key: f.key }));
+      return unusedFlags.map(f => ({ kind: 'unusedFlag', key: f.key }));
     }
     return [];
   }
 
   getTreeItem(node: ProblemsNode): vscode.TreeItem {
+    if (node.kind === 'empty') {
+      const item = new vscode.TreeItem(
+        `No problems match "${this._query}"`,
+        vscode.TreeItemCollapsibleState.None,
+      );
+      item.iconPath = new vscode.ThemeIcon('search');
+      item.contextValue = 'flagMatrix.emptyNode';
+      item.command = {
+        command: 'flagMatrix.clearProblemsSearch',
+        title: 'Clear filter',
+      };
+      item.tooltip = 'Click to clear the filter.';
+      return item;
+    }
+
     if (node.kind === 'group') {
       const isUndefined = node.group === 'undefined';
       const count = isUndefined
-        ? this._service.problems.undefinedKeyUsages.length
-        : this._service.problems.unusedFlags.length;
+        ? this.filteredUndefined().length
+        : this.filteredUnused().length;
       const item = new vscode.TreeItem(
         isUndefined ? 'Used but not defined' : 'Defined but never used',
         vscode.TreeItemCollapsibleState.Expanded,

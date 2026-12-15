@@ -83,6 +83,16 @@ export function isFeatureEnabled(flag: keyof typeof featureFlags, env: Environme
 Context menu on any flag: *Enable/Disable in all environments* (a single undo
 step), *Go to definition*, *Copy flag key*.
 
+### Filtering
+
+Each view has its own **search** button in its title bar. Type part of a flag
+name — matching is case-insensitive and partial — and the list filters live as
+you type. Enter keeps the filter, Esc cancels, an empty query clears it. While
+a filter is active the view shows `Filter: "…” · X of Y`, a clear (×) button
+appears in the title bar, and clicking the “No flags match…” row clears it too.
+The three views keep independent filters, so you can search something different
+in each one.
+
 ## How toggling works
 
 The flag file is parsed with the real TypeScript parser (`ts.createSourceFile`);
