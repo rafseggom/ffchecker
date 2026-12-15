@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-15)
 
 - **Local or shared setup**: after picking the flag file and confirming the
   exported const, the wizard now asks where the configuration should live.
