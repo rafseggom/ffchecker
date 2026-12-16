@@ -2,7 +2,7 @@
   "name": "flag-matrix",
   "displayName": "Flag Matrix",
   "description": "Local feature flag explorer: view, toggle and audit the flags that live in your code — no account, no cloud.",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "license": "MIT",
   "publisher": "rafseggom",
   "engines": {
@@ -358,7 +358,7 @@
     "watch": "node esbuild.js --watch",
     "package": "node esbuild.js --production",
     "typecheck": "tsc -p ./",
-    "test": "node esbuild.js --tests && node dist-test/flagFileParser.test.js && node dist-test/exportedConsts.test.js && node dist-test/filter.test.js && node dist-test/grouping.test.js",
+    "test": "node esbuild.js --tests && node dist-test/flagFileParser.test.js && node dist-test/exportedConsts.test.js && node dist-test/filter.test.js && node dist-test/grouping.test.js && node dist-test/collapseAll.test.js",
     "publish": "vsce publish",
     "vsix": "vsce package"
   },

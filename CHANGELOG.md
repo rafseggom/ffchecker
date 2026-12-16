@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.2 (2026-12-16)
+
+- **Fixed**: **Collapse All** in every view (By Flag, By Environment, Problems)
+  did nothing. VS Code preserves the visual expanded/collapsed state of tree
+  items whose identity (`handle`) does not change across a refresh, so updating
+  the `collapsibleState` alone was ignored. Root tree items now carry ids with
+  a collapse generation counter, forcing VS Code to recreate rows as collapsed
+  when the button is pressed while normal refreshes keep expansion state intact.
+
 ## 0.5.1 (2026-12-15)
 
 - **Fixed**: navigating to a flag definition or usage (`flagMatrix.goToDefinition`,

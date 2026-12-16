@@ -17,6 +17,7 @@ export class ByEnvTree implements vscode.TreeDataProvider<ByEnvNode> {
   private readonly _onDidChangeTreeData = new vscode.EventEmitter<ByEnvNode | undefined>();
   readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
   private _query = '';
+  private _generation = 0;
   private readonly collapsedEnvs = new Set<string>();
   private readonly collapsedPrefixes = new Set<string>();
 
@@ -57,14 +58,18 @@ export class ByEnvTree implements vscode.TreeDataProvider<ByEnvNode> {
     if (!file) {
       return;
     }
+    const entries = this.entries();
     for (const env of file.environments) {
       this.collapsedEnvs.add(env);
-      for (const entry of this.entries()) {
+      for (const entry of entries) {
         if (entry.kind === 'group') {
           this.collapsedPrefixes.add(this.prefixKey(env, entry.prefix));
         }
       }
     }
+    // VS Code keeps the UI collapse state per tree item id; bumping the
+    // generation changes root ids so items are recreated as Collapsed.
+    this._generation++;
     this.fire();
   }
 
@@ -165,6 +170,7 @@ export class ByEnvTree implements vscode.TreeDataProvider<ByEnvNode> {
         ? vscode.TreeItemCollapsibleState.Collapsed
         : vscode.TreeItemCollapsibleState.Expanded;
       const item = new vscode.TreeItem(node.env, state);
+      item.id = `flagMatrix.byEnv.env:${this._generation}:${node.env}`;
       item.iconPath = new vscode.ThemeIcon('layers');
       item.description = `(${counts.enabled}/${counts.total})`;
       item.contextValue = 'flagMatrix.envGroupNode';

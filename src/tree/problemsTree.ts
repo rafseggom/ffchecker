@@ -17,6 +17,7 @@ export class ProblemsTree implements vscode.TreeDataProvider<ProblemsNode> {
   private readonly _onDidChangeTreeData = new vscode.EventEmitter<ProblemsNode | undefined>();
   readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
   private _query = '';
+  private _generation = 0;
   private readonly collapsedGroups = new Set<'undefined' | 'unused'>();
 
   constructor(private readonly _service: FlagsService) {}
@@ -50,6 +51,9 @@ export class ProblemsTree implements vscode.TreeDataProvider<ProblemsNode> {
     if (problems.unusedFlags.length > 0) {
       this.collapsedGroups.add('unused');
     }
+    // VS Code keeps the UI collapse state per tree item id; bumping the
+    // generation changes root ids so items are recreated as Collapsed.
+    this._generation++;
     this.fire();
   }
 
@@ -123,6 +127,7 @@ export class ProblemsTree implements vscode.TreeDataProvider<ProblemsNode> {
         isUndefined ? 'Used but not defined' : 'Defined but never used',
         state,
       );
+      item.id = `flagMatrix.problems.group:${this._generation}:${node.group}`;
       item.iconPath = new vscode.ThemeIcon(isUndefined ? 'warning' : 'info');
       item.description = `(${count})`;
       item.contextValue = 'flagMatrix.problemGroupNode';

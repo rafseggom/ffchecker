@@ -14,6 +14,7 @@ async function main() {
         'test/exportedConsts.test.ts',
         'test/filter.test.ts',
         'test/grouping.test.ts',
+        'test/collapseAll.test.ts',
       ],
       bundle: true,
       format: 'cjs',

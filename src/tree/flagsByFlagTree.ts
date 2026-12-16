@@ -19,6 +19,7 @@ export class ByFlagTree implements vscode.TreeDataProvider<ByFlagNode> {
   private readonly _onDidChangeTreeData = new vscode.EventEmitter<ByFlagNode | undefined>();
   readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
   private _query = '';
+  private _generation = 0;
   private readonly collapsedGroups = new Set<string>();
   private readonly collapsedFlags = new Set<string>();
 
@@ -66,6 +67,9 @@ export class ByFlagTree implements vscode.TreeDataProvider<ByFlagNode> {
     for (const flag of file.flags) {
       this.collapsedFlags.add(flag.key);
     }
+    // VS Code keeps the UI collapse state per tree item id; bumping the
+    // generation changes root ids so items are recreated as Collapsed.
+    this._generation++;
     this.fire();
   }
 
@@ -162,6 +166,7 @@ export class ByFlagTree implements vscode.TreeDataProvider<ByFlagNode> {
       ? vscode.TreeItemCollapsibleState.Collapsed
       : vscode.TreeItemCollapsibleState.Expanded;
     const item = new vscode.TreeItem(prefix, state);
+    item.id = `flagMatrix.byFlag.group:${this._generation}:${prefix}`;
     item.iconPath = new vscode.ThemeIcon('folder');
     item.description = `(${matching.length})`;
     item.contextValue = 'flagMatrix.groupNode';
@@ -197,6 +202,11 @@ export class ByFlagTree implements vscode.TreeDataProvider<ByFlagNode> {
       flagLeafLabel(key, groupPrefix, this.separator()),
       state,
     );
+    if (groupPrefix === undefined) {
+      // Root flags need their own id so collapseAll can force a re-render;
+      // nested flags inherit identity from their parent group's handle.
+      item.id = `flagMatrix.byFlag.flag:${this._generation}:${key}`;
+    }
     item.iconPath = new vscode.ThemeIcon('flag');
     item.description = envs.map(s => `${s.env} ${stateMark(s.value)}`).join('  ');
     item.contextValue = 'flagMatrix.flagNode';
